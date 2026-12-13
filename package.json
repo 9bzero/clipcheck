@@ -1,0 +1,41 @@
+{
+  "author": "9bzero",
+  "bin": {
+    "clipcheck": "./src/cli.js"
+  },
+  "description": "Local pre-publish checks for vertical short-form clips: dimensions, frame rate, loudness, silence, black frames, hook window, and platform safe zones. Probes with your local ffprobe/ffmpeg; zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./probe": "./src/probe.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "video",
+    "shorts",
+    "reels",
+    "tiktok",
+    "ffmpeg",
+    "ffprobe",
+    "loudness",
+    "lufs",
+    "safe-zone",
+    "cli"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "clipcheck",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

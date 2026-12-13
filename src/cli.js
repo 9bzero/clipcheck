@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+// Usage:
+//   clipcheck clip.mp4 [tiktok|reels|shorts] [--json]   probe with ffmpeg
+//   clipcheck probe.json [tiktok|reels|shorts] [--json] pre-measured probe
+// Exit codes: 0 = no errors, 1 = errors found, 2 = usage / IO / ffmpeg missing.
+import { existsSync, readFileSync } from "node:fs";
+import { checkClip, summarize, PLATFORMS } from "./index.js";
+import { probeFile, FfmpegMissingError } from "./probe.js";
+
+const USAGE = `Usage: clipcheck <clip.mp4|probe.json> [tiktok|reels|shorts] [--json]
+
+Probes a local clip with ffprobe/ffmpeg (must be installed) and checks it
+for vertical short-form publishing. A .json file is read as a pre-measured
+probe object instead. --json prints { probe, findings, summary }.`;
+
+const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) { console.log(USAGE); process.exit(0); }
+const asJson = args.includes("--json");
+const [file, platform = "tiktok"] = args.filter((a) => a !== "--json");
+
+if (!file || !PLATFORMS[platform]) {
+  console.error(USAGE);
+  process.exit(2);
+}
+if (!existsSync(file)) {
+  console.error(`clipcheck: no such file: ${file}`);
+  process.exit(2);
+}
+
+let probe;
+try {
+  probe = file.toLowerCase().endsWith(".json")
+    ? JSON.parse(readFileSync(file, "utf8"))
+    : await probeFile(file);
+} catch (err) {
+  console.error(`clipcheck: ${err.message}`);
+  if (!(err instanceof FfmpegMissingError) && err instanceof SyntaxError)
+    console.error("clipcheck: probe file is not valid JSON.");
+  process.exit(2);
+}
+
+const findings = checkClip(probe, platform);
+const summary = summarize(findings);
+
+if (asJson) {
+  console.log(JSON.stringify({ file, platform, probe, findings, summary }, null, 2));
+} else {
+  const bits = [];
+  if (probe.width && probe.height) bits.push(`${probe.width}x${probe.height}`);
+  if (probe.fps) bits.push(`${probe.fps} fps`);
+  if (probe.durationSec != null) bits.push(`${probe.durationSec}s`);
+  if (probe.hasAudio === false) bits.push("no audio");
+  else if (probe.loudnessLufs != null)
+    bits.push(`${probe.loudnessLufs} LUFS`, `${probe.truePeakDb} dBTP`);
+  if (bits.length) console.log(`${file} (${PLATFORMS[platform].label}): ${bits.join(" · ")}`);
+  for (const f of findings)
+    console.log(`${f.severity.toUpperCase()} ${f.ruleId}: ${f.message}\n  fix: ${f.fix}`);
+  if (!findings.length) console.log("No problems found.");
+  console.log(`\n${summary.errors} errors, ${summary.warnings} warnings`);
+}
+process.exit(summary.ok ? 0 : 1);

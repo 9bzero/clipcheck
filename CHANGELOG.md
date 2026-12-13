@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to clipcheck are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com); versions
+follow [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-14
+
+First usable release.
+
+### Added
+- Real ffprobe/ffmpeg probe runner (`src/probe.js`): dimensions (rotation-
+  aware), fps, duration, integrated loudness + true peak via `loudnorm`
+  analysis, silence via `silencedetect`, black frames via `blackdetect`,
+  and a first-frame black check via `signalstats` mean luma.
+- CLI probes media files directly: `clipcheck clip.mp4 [tiktok|reels|shorts]`,
+  with `--json` output and `--help`. Probe-JSON mode kept.
+- Graceful error with install instructions when ffmpeg/ffprobe is missing
+  (exit 2, no stack trace); `CLIPCHECK_FFMPEG` / `CLIPCHECK_FFPROBE`
+  overrides for non-PATH installs.
+- `no-audio` warning when a clip has no audio track.
+- Parser unit tests against captured ffmpeg output (no ffmpeg needed to
+  run the test suite), CLI tests, zero dependencies, `node --test`.
+
+### Existing
+- Pure rule engine (`src/index.js`): aspect, resolution, fps, duration,
+  loudness, true peak, silence, black frames, hook, safe zones.

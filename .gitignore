@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.DS_Store
+*.log
+# local test media — never commit clips
+*.mp4
+*.mov
+*.mkv
+*.webm
