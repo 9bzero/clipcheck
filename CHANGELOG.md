@@ -7,6 +7,13 @@ follow [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- Hook scoring heuristics (`src/hook.js`, `scoreHook()`): a transparent
+  0–100 weighted checklist over first frame, early silence/black,
+  loudness, safe zone and optional supplied signals (opening
+  transcript/caption word patterns EN+AR, first-speech time, early
+  scene cuts, motion score), with per-signal explanations and a
+  coverage ratio. CLI prints it; `--json` adds `hookScore`. Explicitly
+  not a model and not a views/retention prediction.
 - Documented, structured `--json` output: exactly one JSON object on
   stdout (`file`, `platform`, `probe`, `findings`, `summary`), with each
   finding carrying `level`, `rule`, `message`, `fix`, and the measured

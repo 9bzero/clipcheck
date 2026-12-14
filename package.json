@@ -9,7 +9,8 @@
   },
   "exports": {
     ".": "./src/index.js",
-    "./probe": "./src/probe.js"
+    "./probe": "./src/probe.js",
+    "./hook": "./src/hook.js"
   },
   "files": [
     "src",

@@ -4,7 +4,7 @@
 //   clipcheck probe.json [tiktok|reels|shorts] [--json] pre-measured probe
 // Exit codes: 0 = no errors, 1 = errors found, 2 = usage / IO / ffmpeg missing.
 import { existsSync, readFileSync } from "node:fs";
-import { checkClip, summarize, PLATFORMS } from "./index.js";
+import { checkClip, summarize, scoreHook, PLATFORMS } from "./index.js";
 import { probeFile, FfmpegMissingError } from "./probe.js";
 
 const USAGE = `Usage: clipcheck <clip.mp4|probe.json> [tiktok|reels|shorts] [--json]
@@ -12,7 +12,7 @@ const USAGE = `Usage: clipcheck <clip.mp4|probe.json> [tiktok|reels|shorts] [--j
 Probes a local clip with ffprobe/ffmpeg (must be installed) and checks it
 for vertical short-form publishing. A .json file is read as a pre-measured
 probe object instead. --json prints one JSON object (see README:
-{ file, platform, probe, findings, summary }) and nothing else on stdout;
+{ file, platform, probe, findings, summary, hookScore }) and nothing else on stdout;
 operational errors go to stderr.`;
 
 const args = process.argv.slice(2);
@@ -48,10 +48,11 @@ if (!probe || typeof probe !== "object" || Array.isArray(probe)) {
 }
 
 const findings = checkClip(probe, platform);
+const hookScore = scoreHook(probe, platform);
 const summary = summarize(findings);
 
 if (asJson) {
-  console.log(JSON.stringify({ file, platform, probe, findings, summary }, null, 2));
+  console.log(JSON.stringify({ file, platform, probe, findings, summary, hookScore }, null, 2));
 } else {
   const bits = [];
   if (probe.width && probe.height) bits.push(`${probe.width}x${probe.height}`);
@@ -64,6 +65,8 @@ if (asJson) {
   for (const f of findings)
     console.log(`${f.severity.toUpperCase()} ${f.ruleId}: ${f.message}\n  fix: ${f.fix}`);
   if (!findings.length) console.log("No problems found.");
+  if (hookScore.score !== null)
+    console.log(`Hook score (heuristic, not a prediction): ${hookScore.score}/100 (${hookScore.grade}, coverage ${Math.round(hookScore.coverage * 100)}%)`);
   console.log(`\n${summary.errors} errors, ${summary.warnings} warnings`);
 }
 process.exit(summary.ok ? 0 : 1);

@@ -111,12 +111,13 @@ node src/cli.js probe.json tiktok
 ### Library
 
 ```js
-import { checkClip, summarize } from "./src/index.js"; // pure rules
+import { checkClip, summarize, scoreHook } from "./src/index.js"; // pure rules
 import { probeFile } from "./src/probe.js";           // ffprobe/ffmpeg runner
 
 const probe = await probeFile("clip.mp4");
 const findings = checkClip(probe, "tiktok");
 console.log(summarize(findings), findings);
+console.log(scoreHook(probe, "tiktok")); // { score, grade, coverage, signals, disclaimer }
 ```
 
 ## What it checks
@@ -133,6 +134,22 @@ console.log(summarize(findings), findings);
 | Black frames | gaps ≥ 0.5s flagged | `blackdetect` (`pix_th=0.10`, ≥ 0.1s intervals) |
 | Hook | first frame not black; audio starts < 1s in | frame-1 mean luma (`signalstats` YAVG ≤ 20 = black) + silence intervals |
 | Safe zone | hook text clear of platform UI | `hook.textBox` from probe JSON vs per-platform margins |
+
+### Hook score (heuristic)
+
+`scoreHook(probe, platform)` returns a 0–100 opening-hook score with
+every point explained in `signals`, plus `coverage` (how much of the
+checklist your probe data could measure). It weighs the first frame,
+early silence/black, loudness, safe zone, and — when you supply them —
+`hook.transcript`/`hook.caption` opening words (EN+AR curiosity/payoff
+word patterns), `hook.firstSpeechSec`, `hook.sceneCutsFirst3Sec` and
+`hook.motionScore`. The CLI prints it and `--json` includes it as
+`hookScore`.
+
+This is a transparent weighted checklist, **not a model and not a
+prediction of views or retention**. Unknown signals are excluded and
+the score is renormalised over what was measured, so check `coverage`
+before comparing scores.
 
 ## Honest limitations
 

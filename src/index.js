@@ -1,3 +1,5 @@
+import { scoreHook as scoreHookBase } from "./hook.js";
+
 // Pure checks over probe data (ffprobe/ffmpeg analysis output). No network,
 // no uploads: the caller probes a local file and passes the measurements in.
 
@@ -64,4 +66,9 @@ export function summarize(findings) {
     warnings: findings.filter(f => f.severity === "warning").length,
     ok: findings.every(f => f.severity !== "error"),
   };
+}
+
+/** Hook score (0-100) with explained signals. Heuristic, not a prediction. */
+export function scoreHook(probe, platform = "tiktok") {
+  return scoreHookBase(probe, platform, PLATFORMS);
 }
