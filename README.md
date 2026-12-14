@@ -1,5 +1,7 @@
 # clipcheck
 
+[![CI](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/clipcheck)](https://github.com/9bzero/clipcheck/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Local pre-publish checks for vertical short-form clips (TikTok / Reels /
 Shorts). Everything runs on your machine — no uploads, no accounts, zero
 npm dependencies. It probes your file with your own `ffprobe`/`ffmpeg`
@@ -51,6 +53,42 @@ WARNING hook: First 1s are silent.
 
 Exit codes: `0` no errors, `1` errors found, `2` usage error / unreadable
 file / ffmpeg missing (with install instructions, no stack trace).
+
+### JSON output (`--json`)
+
+With `--json`, stdout carries exactly one JSON object and nothing else —
+no human-readable lines — so scripts and publish pipelines can parse it
+directly. Operational errors (usage, unreadable file, missing ffmpeg)
+go to stderr with stdout left empty. Exit codes are unchanged.
+
+```json
+{
+  "file": "clip.mp4",
+  "platform": "tiktok",
+  "probe": { "width": 1080, "height": 1920, "fps": 30, "durationSec": 42,
+             "loudnessLufs": -24, "truePeakDb": 0, "silence": [], "black": [] },
+  "findings": [
+    { "ruleId": "loudness", "rule": "loudness",
+      "severity": "warning", "level": "warning",
+      "message": "Integrated loudness -24 LUFS is outside -18..-11.",
+      "fix": "Normalize near -14 LUFS for short-form platforms.",
+      "value": -24 }
+  ],
+  "summary": { "errors": 0, "warnings": 1, "ok": true }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `file` | The path as given on the command line |
+| `platform` | `tiktok` \| `reels` \| `shorts` |
+| `probe` | The measured probe object the rules ran on |
+| `findings[]` | One object per problem found (empty when clean) |
+| `findings[].level` / `.severity` | `"error"` or `"warning"` (same value; `level` is the documented name) |
+| `findings[].rule` / `.ruleId` | Rule id, e.g. `loudness`, `true-peak`, `hook` (same value) |
+| `findings[].message` / `.fix` | What is wrong and the concrete fix |
+| `findings[].value` | The measured value that tripped the rule, where one exists (number, or an object such as `{ "start": 0, "end": 1, "durationSec": 1 }` for silence/black intervals) |
+| `summary` | `{ errors, warnings, ok }` counts; `ok` is true when `errors` is 0 |
 
 ### Probe-JSON mode
 

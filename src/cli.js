@@ -11,14 +11,17 @@ const USAGE = `Usage: clipcheck <clip.mp4|probe.json> [tiktok|reels|shorts] [--j
 
 Probes a local clip with ffprobe/ffmpeg (must be installed) and checks it
 for vertical short-form publishing. A .json file is read as a pre-measured
-probe object instead. --json prints { probe, findings, summary }.`;
+probe object instead. --json prints one JSON object (see README:
+{ file, platform, probe, findings, summary }) and nothing else on stdout;
+operational errors go to stderr.`;
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) { console.log(USAGE); process.exit(0); }
 const asJson = args.includes("--json");
-const [file, platform = "tiktok"] = args.filter((a) => a !== "--json");
+const positional = args.filter((a) => a !== "--json");
+const [file, platform = "tiktok"] = positional;
 
-if (!file || !PLATFORMS[platform]) {
+if (!file || positional.length > 2 || positional.some((a) => a.startsWith("-")) || !PLATFORMS[platform]) {
   console.error(USAGE);
   process.exit(2);
 }
@@ -36,6 +39,11 @@ try {
   console.error(`clipcheck: ${err.message}`);
   if (!(err instanceof FfmpegMissingError) && err instanceof SyntaxError)
     console.error("clipcheck: probe file is not valid JSON.");
+  process.exit(2);
+}
+
+if (!probe || typeof probe !== "object" || Array.isArray(probe)) {
+  console.error("clipcheck: probe data must be a JSON object.");
   process.exit(2);
 }
 

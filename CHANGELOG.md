@@ -6,6 +6,15 @@ follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+- Documented, structured `--json` output: exactly one JSON object on
+  stdout (`file`, `platform`, `probe`, `findings`, `summary`), with each
+  finding carrying `level`, `rule`, `message`, `fix`, and the measured
+  `value` where a rule measured one (`severity`/`ruleId` kept as
+  aliases). Operational errors go to stderr with stdout empty; exit
+  codes unchanged. CLI tests spawn the real CLI and assert the JSON
+  parses with no human text on stdout.
+
 ## [0.1.0] - 2026-12-14
 
 First usable release.
