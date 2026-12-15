@@ -7,6 +7,10 @@ follow [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Added
+
+- Community and package metadata: contribution and security guides, issue and pull-request templates, README badges, related-tool links, and npm-ready repository metadata.
+
+### Added
 - Hook scoring heuristics (`src/hook.js`, `scoreHook()`): a transparent
   0–100 weighted checklist over first frame, early silence/black,
   loudness, safe zone and optional supplied signals (opening
