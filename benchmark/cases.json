@@ -1,0 +1,604 @@
+{
+  "description": "Synthetic labeled probe cases: expectedRules must fire exactly (set equality). Regression evidence over the rule engine, not platform behaviour.",
+  "cases": [
+    {
+      "id": "clean",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": []
+    },
+    {
+      "id": "landscape",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "aspect"
+      ]
+    },
+    {
+      "id": "small",
+      "platform": "tiktok",
+      "probe": {
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "resolution"
+      ]
+    },
+    {
+      "id": "fps",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 12,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "fps"
+      ]
+    },
+    {
+      "id": "quiet",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -24,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "loudness"
+      ]
+    },
+    {
+      "id": "hot",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": 0.2,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "true-peak"
+      ]
+    },
+    {
+      "id": "silence",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [
+          {
+            "start": 5,
+            "end": 7
+          }
+        ],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "silence"
+      ]
+    },
+    {
+      "id": "black",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [
+          {
+            "start": 3,
+            "end": 4
+          }
+        ],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "black-frames"
+      ]
+    },
+    {
+      "id": "hook-black",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": true,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "hook"
+      ]
+    },
+    {
+      "id": "hook-silent",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 2
+        }
+      },
+      "expectedRules": [
+        "hook"
+      ]
+    },
+    {
+      "id": "safe-zone",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0,
+          "textBox": {
+            "x": 0.1,
+            "y": 0.9,
+            "w": 0.7,
+            "h": 0.08
+          }
+        }
+      },
+      "expectedRules": [
+        "safe-zone"
+      ]
+    },
+    {
+      "id": "codec",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "mpeg4",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "video-codec"
+      ]
+    },
+    {
+      "id": "pixfmt",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv422p10le",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "pixel-format"
+      ]
+    },
+    {
+      "id": "untagged",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": null,
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "color-space"
+      ]
+    },
+    {
+      "id": "full-range",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "pc",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "color-range"
+      ]
+    },
+    {
+      "id": "audio-codec",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "pcm_s16le",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "audio-codec"
+      ]
+    },
+    {
+      "id": "sample-rate",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 22050,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "audio-sample-rate"
+      ]
+    },
+    {
+      "id": "freeze",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [
+          {
+            "start": 10,
+            "end": 14
+          }
+        ],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "freeze-frames"
+      ]
+    },
+    {
+      "id": "no-audio",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 30,
+        "hasAudio": false,
+        "loudnessLufs": null,
+        "truePeakDb": null,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": null,
+        "audioSampleRate": null,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "no-audio"
+      ]
+    },
+    {
+      "id": "short",
+      "platform": "tiktok",
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationSec": 2,
+        "hasAudio": true,
+        "loudnessLufs": -14,
+        "truePeakDb": -1.5,
+        "silence": [],
+        "black": [],
+        "freeze": [],
+        "videoCodec": "h264",
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "hook": {
+          "firstFrameBlack": false,
+          "silentStartSec": 0
+        }
+      },
+      "expectedRules": [
+        "duration"
+      ]
+    }
+  ]
+}

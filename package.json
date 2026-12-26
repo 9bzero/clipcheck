@@ -3,17 +3,20 @@
   "bin": {
     "clipcheck": "./src/cli.js"
   },
-  "description": "Local pre-publish checks for vertical short-form clips: dimensions, frame rate, loudness, silence, black frames, hook window, and platform safe zones. Probes with your local ffprobe/ffmpeg; zero dependencies.",
+  "description": "Is this clip ready to post? Local pre-publish checks for vertical short-form video: codec/colour, loudness, silence/black/freeze, hook score, safe zones, and caption sidecars. Probes with your ffmpeg; zero dependencies.",
   "engines": {
     "node": ">=18"
   },
   "exports": {
     ".": "./src/index.js",
     "./probe": "./src/probe.js",
-    "./hook": "./src/hook.js"
+    "./hook": "./src/hook.js",
+    "./captions": "./src/captions.js"
   },
   "files": [
     "src",
+    "benchmark",
+    "docs",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -37,11 +40,12 @@
   "name": "clipcheck",
   "scripts": {
     "start": "node src/cli.js",
-    "test": "node --test"
+    "test": "node --test",
+    "benchmark": "node benchmark/run.mjs"
   },
   "type": "module",
-  "version": "0.1.0",
-  "homepage": "https://github.com/9bzero/clipcheck#readme",
+  "version": "0.2.0",
+  "homepage": "https://9bzero.github.io/clipcheck/",
   "bugs": {
     "url": "https://github.com/9bzero/clipcheck/issues"
   },

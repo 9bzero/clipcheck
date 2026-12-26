@@ -1,11 +1,46 @@
-# clipcheck
+# Is this clip ready to post — or will the platform mangle it?
 
-[![CI](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/clipcheck)](https://github.com/9bzero/clipcheck/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/clipcheck)](https://github.com/9bzero/clipcheck/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-Local pre-publish checks for vertical short-form clips (TikTok / Reels /
-Shorts). Everything runs on your machine — no uploads, no accounts, zero
-npm dependencies. It probes your file with your own `ffprobe`/`ffmpeg`
-and reports problems with a concrete fix for each.
+**Pre-publish checks for vertical short-form clips, measured on your own
+machine.** `clipcheck` probes your file with your local ffprobe/ffmpeg —
+dimensions, frame rate, codec, pixel format, colour tagging, loudness,
+true peak, silence, black and frozen frames, the opening hook, platform
+safe zones, and caption sidecars — and reports each problem with a
+concrete fix. No uploads, no accounts, zero npm dependencies.
+
+- **Measured, not guessed:** loudness via ffmpeg `loudnorm`, intervals via `silencedetect`/`blackdetect`/`freezedetect`.
+- **Hook score with receipts:** every point explained, coverage stated, never sold as a view prediction.
+- **Captions too:** `--captions file.srt|file.vtt` checks reading speed, line length, overlaps, past-the-end cues.
+- **Pipeline-ready:** `--json` prints exactly one JSON object; exit codes 0/1/2.
+
+**[Try the probe checker in your browser](https://9bzero.github.io/clipcheck/)** — paste probe JSON or captions, nothing is uploaded. (Measuring a real file needs the CLI and your ffmpeg.)
+
+## 10-second demo
+
+```bash
+git clone https://github.com/9bzero/clipcheck.git && cd clipcheck
+node src/cli.js clip.mp4 tiktok                 # needs ffmpeg on PATH
+node src/cli.js clip.mp4 reels --captions clip.srt --json
+node benchmark/run.mjs                          # published labeled corpus
+```
+
+Requires Node.js ≥ 18 and `ffmpeg` + `ffprobe` (below). Not on the npm
+registry yet; clone-and-run is the supported install path.
+
+## Evidence, not adjectives
+
+| Check | Published result |
+| --- | ---: |
+| Labeled probe cases | 20 (one defect each, plus a clean control) |
+| Precision / recall on that corpus | 1.00 / 1.00 (tp 19, fp 0, fn 0) |
+| Tests | 33 passing, including a real ffmpeg probe of a generated clip |
+| Rules | 18 clip rules + 7 caption rules + explained hook score |
+
+Reproduce it: `node benchmark/run.mjs`. The corpus is synthetic probe
+data in [`benchmark/`](benchmark/) — regression evidence for the rule
+engine, not a claim about platform behaviour. Where broader QC tools
+are stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 ## Requirements
 
@@ -111,13 +146,14 @@ node src/cli.js probe.json tiktok
 ### Library
 
 ```js
-import { checkClip, summarize, scoreHook } from "./src/index.js"; // pure rules
+import { checkClip, summarize, scoreHook, parseCaptions, checkCaptions } from "./src/index.js"; // pure rules
 import { probeFile } from "./src/probe.js";           // ffprobe/ffmpeg runner
 
 const probe = await probeFile("clip.mp4");
 const findings = checkClip(probe, "tiktok");
 console.log(summarize(findings), findings);
 console.log(scoreHook(probe, "tiktok")); // { score, grade, coverage, signals, disclaimer }
+console.log(checkCaptions(parseCaptions(srtText), { durationSec: probe.durationSec }));
 ```
 
 ## What it checks
@@ -134,6 +170,11 @@ console.log(scoreHook(probe, "tiktok")); // { score, grade, coverage, signals, d
 | Black frames | gaps ≥ 0.5s flagged | `blackdetect` (`pix_th=0.10`, ≥ 0.1s intervals) |
 | Hook | first frame not black; audio starts < 1s in | frame-1 mean luma (`signalstats` YAVG ≤ 20 = black) + silence intervals |
 | Safe zone | hook text clear of platform UI | `hook.textBox` from probe JSON vs per-platform margins |
+| Codec / pixel format | H.264/HEVC/AV1/VP9, yuv420p | ffprobe stream tags |
+| Colour | Rec.709 tagged, limited range | ffprobe `color_space`/`color_range` |
+| Audio format | AAC/MP3/Opus, 44.1/48 kHz | ffprobe stream tags |
+| Frozen picture | stills ≥ 2s flagged | `freezedetect` |
+| Captions | ≤42 chars/line, ≤2 lines, ≤20 chars/sec, no overlaps | `--captions` SRT/WebVTT sidecar |
 
 ### Hook score (heuristic)
 
@@ -150,6 +191,24 @@ This is a transparent weighted checklist, **not a model and not a
 prediction of views or retention**. Unknown signals are excluded and
 the score is renormalised over what was measured, so check `coverage`
 before comparing scores.
+
+## FAQ
+
+**Does it upload my clip anywhere?** No. Probing spawns your local
+ffprobe/ffmpeg; the playground checks pasted probe JSON in your page.
+
+**Does a clean report guarantee reach or retention?** No. It means the
+measurable export defects are absent. The hook score is a transparent
+checklist (first frame, early audio, loudness, safe zone, opening
+words), not a model and not a prediction.
+
+**Why not just use ffmpeg directly?** You can — clipcheck is the rule
+layer on top: platform thresholds, interval parsing, caption checks and
+one JSON verdict your publish pipeline can gate on.
+
+**What if ffmpeg is missing?** Probe-JSON mode and the caption checker
+still work; media probing exits 2 with install instructions, no stack
+trace.
 
 ## Honest limitations
 

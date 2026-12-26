@@ -53,6 +53,8 @@ test("parseFfprobe: dimensions, fps, duration, audio", () => {
   assert.deepEqual(meta, {
     hasVideo: true, hasAudio: true, videoIndex: 0, audioIndex: 1,
     width: 720, height: 1280, fps: 29.97, durationSec: 5,
+    videoCodec: null, pixFmt: null, colorSpace: null, colorRange: null,
+    audioCodec: null, audioSampleRate: null, audioChannels: null,
   });
 });
 

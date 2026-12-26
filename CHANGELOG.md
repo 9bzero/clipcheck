@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- Caption sidecar checks: `parseCaptions`/`checkCaptions` (SRT/WebVTT
+  reading speed, line length, lines, duration, overlaps, past-the-end)
+  and CLI `--captions`.
+- Encoding rules measured from ffprobe: video/audio codec, pixel
+  format, colour space/range tagging, audio sample rate; frozen-picture
+  detection via `freezedetect`.
+- Browser playground (`docs/index.html`) for probe JSON and captions.
+- Published labeled benchmark corpus (`benchmark/`, 20 probe cases);
+  README rewrite, FAQ, `docs/COMPARISON.md`.
+
+
 All notable changes to clipcheck are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com); versions
 follow [Semantic Versioning](https://semver.org).

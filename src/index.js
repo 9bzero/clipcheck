@@ -1,4 +1,5 @@
 import { scoreHook as scoreHookBase } from "./hook.js";
+export { parseCaptions, checkCaptions } from "./captions.js";
 
 // Pure checks over probe data (ffprobe/ffmpeg analysis output). No network,
 // no uploads: the caller probes a local file and passes the measurements in.
@@ -20,7 +21,9 @@ const finding = (ruleId, severity, message, fix, value) => ({
 export function checkClip(probe, platform = "tiktok") {
   const out = [];
   const { width, height, fps, durationSec, loudnessLufs, truePeakDb,
-          hasAudio, silence = [], black = [], hook = {} } = probe ?? {};
+          hasAudio, silence = [], black = [], freeze = [], hook = {},
+          videoCodec, pixFmt, colorSpace, colorRange, audioCodec,
+          audioSampleRate } = probe ?? {};
   if (!width || !height) {
     out.push(finding("dimensions", "error", "Missing video dimensions.", "Probe the file with ffprobe and pass width/height.", { width: width ?? null, height: height ?? null }));
   } else {
@@ -50,6 +53,33 @@ export function checkClip(probe, platform = "tiktok") {
     out.push(finding("hook", "error", "First frame is black.", "Start on a real frame; the first frame is the thumbnail/hook.", { firstFrameBlack: true }));
   if (hook.silentStartSec >= 1)
     out.push(finding("hook", "warning", `First ${hook.silentStartSec}s are silent.`, "Hook audio should start immediately.", { silentStartSec: hook.silentStartSec }));
+  // Encoding hygiene: only judged when the probe measured it.
+  if (videoCodec && !["h264", "hevc", "av1", "vp9"].includes(videoCodec))
+    out.push(finding("video-codec", "warning", `Video codec ${videoCodec} may be re-encoded or rejected by platforms.`,
+      "Export H.264 (most compatible) or HEVC/AV1.", videoCodec));
+  if (pixFmt && !/^yuv420p/.test(pixFmt))
+    out.push(finding("pixel-format", "warning", `Pixel format ${pixFmt} is not yuv420p; players may wash out or shift colours.`,
+      "Export yuv420p (8-bit 4:2:0) for short-form platforms.", pixFmt));
+  if (colorSpace && !["bt709", "bt2020nc", "bt2020_ncl"].includes(colorSpace))
+    out.push(finding("color-space", "warning", `Colour space is tagged ${colorSpace}, not bt709.`,
+      "Tag Rec.709 for SDR short-form exports.", colorSpace));
+  else if (videoCodec && !colorSpace)
+    out.push(finding("color-space", "warning", "Colour space is untagged; platforms will guess and may wash out the picture.",
+      "Tag Rec.709 (bt709) in the export.", null));
+  if (colorRange === "pc")
+    out.push(finding("color-range", "warning", "Full-range (pc) colour; platforms expect limited (tv) range and may crush blacks.",
+      "Export limited range (tv) unless the whole chain is full-range.", colorRange));
+  if (audioCodec && !["aac", "mp3", "opus"].includes(audioCodec))
+    out.push(finding("audio-codec", "warning", `Audio codec ${audioCodec} is unusual for short-form uploads.`,
+      "Export AAC audio.", audioCodec));
+  if (audioSampleRate && ![44100, 48000].includes(audioSampleRate))
+    out.push(finding("audio-sample-rate", "warning", `Audio sample rate ${audioSampleRate} Hz is not 44.1/48 kHz.`,
+      "Export 48 kHz (or 44.1 kHz) audio.", audioSampleRate));
+  for (const f of freeze)
+    if (f.end - f.start >= 2)
+      out.push(finding("freeze-frames", "warning", `Frozen picture ${f.start}s-${f.end}s (${(f.end - f.start).toFixed(1)}s).`,
+        "Check for a stuck render or a still that outstays its welcome.",
+        { start: f.start, end: f.end, durationSec: Number((f.end - f.start).toFixed(3)) }));
   const p = PLATFORMS[platform];
   if (p && hook.textBox) {
     const { x, y, w, h } = hook.textBox; // normalized 0..1

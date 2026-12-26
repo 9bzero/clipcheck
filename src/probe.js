@@ -63,6 +63,13 @@ export function parseFfprobe(input) {
     height: swap ? video.width : video.height,
     fps: round(parseRate(video.avg_frame_rate) ?? parseRate(video.r_frame_rate)),
     durationSec,
+    videoCodec: video.codec_name ?? null,
+    pixFmt: video.pix_fmt ?? null,
+    colorSpace: video.color_space ?? null,
+    colorRange: video.color_range ?? null,
+    audioCodec: audio?.codec_name ?? null,
+    audioSampleRate: audio?.sample_rate ? Number(audio.sample_rate) : null,
+    audioChannels: audio?.channels ?? null,
   };
 }
 
@@ -141,6 +148,24 @@ export function deriveHook({ silence = [], black = [], firstFrameYavg = null, ha
   };
 }
 
+/** Parse `freezedetect` lines into [{start, end}] seconds. */
+export function parseFreeze(stderr, durationSec = null) {
+  const out = [];
+  let start = null;
+  for (const line of String(stderr).split("\n")) {
+    const s = line.match(/freeze_start:\s*(-?[\d.]+)/);
+    const e = line.match(/freeze_end:\s*(-?[\d.]+)/);
+    if (s) start = Math.max(0, Number(s[1]));
+    if (e && start != null) {
+      out.push({ start: round(start), end: round(Number(e[1])) });
+      start = null;
+    }
+  }
+  if (start != null && durationSec != null && durationSec > start)
+    out.push({ start: round(start), end: round(durationSec) });
+  return out;
+}
+
 export class FfmpegMissingError extends Error {
   constructor(binary) {
     super(
@@ -189,7 +214,7 @@ export async function probeFile(file, options = {}) {
 
   // One analysis pass: blackdetect on video; silencedetect + loudnorm on
   // audio when present. Output is discarded (-f null -); we read stderr.
-  const filters = [`[0:${meta.videoIndex}]blackdetect=d=${BLACK_MIN_SEC}:pix_th=${BLACK_PIXEL_THRESHOLD}[v]`];
+  const filters = [`[0:${meta.videoIndex}]blackdetect=d=${BLACK_MIN_SEC}:pix_th=${BLACK_PIXEL_THRESHOLD},freezedetect=n=0.003:d=2[v]`];
   const maps = ["-map", "[v]"];
   if (meta.hasAudio) {
     filters.push(
@@ -217,6 +242,11 @@ export async function probeFile(file, options = {}) {
 
   return {
     width: meta.width,
+    videoCodec: meta.videoCodec, pixFmt: meta.pixFmt,
+    colorSpace: meta.colorSpace, colorRange: meta.colorRange,
+    audioCodec: meta.audioCodec, audioSampleRate: meta.audioSampleRate,
+    audioChannels: meta.audioChannels,
+    freeze: parseFreeze(analysis.stderr, meta.durationSec),
     height: meta.height,
     fps: meta.fps,
     durationSec: meta.durationSec,
