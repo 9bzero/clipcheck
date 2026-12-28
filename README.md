@@ -1,4 +1,4 @@
-# Is this clip ready to post — or will the platform mangle it?
+# clipcheck
 
 [![CI](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/clipcheck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/clipcheck)](https://github.com/9bzero/clipcheck/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
@@ -9,14 +9,14 @@ true peak, silence, black and frozen frames, the opening hook, platform
 safe zones, and caption sidecars — and reports each problem with a
 concrete fix. No uploads, no accounts, zero npm dependencies.
 
-- **Measured, not guessed:** loudness via ffmpeg `loudnorm`, intervals via `silencedetect`/`blackdetect`/`freezedetect`.
-- **Hook score with receipts:** every point explained, coverage stated, never sold as a view prediction.
+- **Measured with ffmpeg:** loudness via ffmpeg `loudnorm`, intervals via `silencedetect`/`blackdetect`/`freezedetect`.
+- **Hook score:** every point is explained and coverage is stated. It is not a view prediction.
 - **Captions too:** `--captions file.srt|file.vtt` checks reading speed, line length, overlaps, past-the-end cues.
 - **Pipeline-ready:** `--json` prints exactly one JSON object; exit codes 0/1/2.
 
 **[Try the probe checker in your browser](https://9bzero.github.io/clipcheck/)** — paste probe JSON or captions, nothing is uploaded. (Measuring a real file needs the CLI and your ffmpeg.)
 
-## 10-second demo
+## Example
 
 ```bash
 git clone https://github.com/9bzero/clipcheck.git && cd clipcheck
@@ -28,7 +28,7 @@ node benchmark/run.mjs                          # published labeled corpus
 Requires Node.js ≥ 18 and `ffmpeg` + `ffprobe` (below). Not on the npm
 registry yet; clone-and-run is the supported install path.
 
-## Evidence, not adjectives
+## Benchmark
 
 | Check | Published result |
 | --- | ---: |
@@ -210,7 +210,7 @@ one JSON verdict your publish pipeline can gate on.
 still work; media probing exits 2 with install instructions, no stack
 trace.
 
-## Honest limitations
+## Limitations
 
 - Safe-zone checking needs a text box you supply via probe JSON; there is
   no OCR/text detection yet (see `docs/PLAN.md`).
@@ -232,8 +232,6 @@ node --test   # zero dependencies; parser tests use captured ffmpeg output
 MIT
 
 ## Related tools
-
-Part of a small local-first toolkit for Arabic AI workflows:
 
 - [arabic-prompt-check](https://github.com/9bzero/arabic-prompt-check) — lint Arabic prompts before they reach a model.
 - [ai-output-validator](https://github.com/9bzero/ai-output-validator) — validate structured model output and flag leaks.

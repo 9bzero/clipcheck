@@ -3,7 +3,7 @@
   "bin": {
     "clipcheck": "./src/cli.js"
   },
-  "description": "Is this clip ready to post? Local pre-publish checks for vertical short-form video: codec/colour, loudness, silence/black/freeze, hook score, safe zones, and caption sidecars. Probes with your ffmpeg; zero dependencies.",
+  "description": "Local pre-publish checks for vertical short-form video: codec/colour, loudness, silence/black/freeze, hook score, safe zones, and caption sidecars. Probes with your ffmpeg; zero dependencies.",
   "engines": {
     "node": ">=18"
   },
